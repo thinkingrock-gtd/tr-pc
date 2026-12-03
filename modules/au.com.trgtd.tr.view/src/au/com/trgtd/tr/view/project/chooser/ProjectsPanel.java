@@ -415,7 +415,9 @@ public class ProjectsPanel extends JPanel {
     /**
      * Selects the first project matching the filter in the visible tree and
      * moves the focus there, so that the selection can be refined with the
-     * keyboard.
+     * keyboard. Without a filter, only the focus moves to the tree. If the
+     * filter matches no project, the focus stays in the filter field, so
+     * that typing goes on extending the filter text.
      */
     private void selectFirstMatch() {
         JTree tree = tabbedPane.getSelectedIndex() == 1 ? futureTree : projectsTree;
@@ -423,9 +425,10 @@ public class ProjectsPanel extends JPanel {
         if (builder.isFiltering()) {
             DefaultMutableTreeNode root = (DefaultMutableTreeNode)tree.getModel().getRoot();
             DefaultMutableTreeNode match = builder.findFirstMatch(root);
-            if (match != null) {
-                tree.setSelectionPath(new TreePath(match.getPath()));
+            if (match == null) {
+                return;
             }
+            tree.setSelectionPath(new TreePath(match.getPath()));
         }
         tree.requestFocusInWindow();
     }

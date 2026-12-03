@@ -51,7 +51,7 @@ class ProjectNodeBuilder {
     ProjectNodeBuilder(String filterText, ProjectSearchScope scope) {
         this.scope = scope;
         this.terms = filterText == null ? List.of()
-                : Arrays.stream(filterText.toLowerCase().split("\\s+"))
+                : Arrays.stream(filterText.toLowerCase(java.util.Locale.ROOT).split("\\s+"))
                         .filter(term -> !term.isEmpty())
                         .distinct()
                         .toList();

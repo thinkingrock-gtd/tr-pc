@@ -67,6 +67,6 @@ enum ProjectSearchScope {
             }
             sb.append(text);
         }
-        return sb.toString().toLowerCase();
+        return sb.toString().toLowerCase(java.util.Locale.ROOT);
     }
 }
