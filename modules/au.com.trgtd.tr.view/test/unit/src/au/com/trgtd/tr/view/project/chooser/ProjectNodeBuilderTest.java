@@ -118,6 +118,20 @@ public class ProjectNodeBuilderTest {
     }
 
     @Test
+    public void matchesIgnoringCaseUnderTurkishLocale() {
+        java.util.Locale previous = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+            Project root = project("root");
+            root.add(project("TITLE"));
+
+            assertEquals("Projects\n  TITLE\n", build(root, "title"));
+        } finally {
+            java.util.Locale.setDefault(previous);
+        }
+    }
+
+    @Test
     public void ignoresSurroundingWhitespaceOfTheFilterText() {
         Project root = project("root");
         root.add(project("needle"));
