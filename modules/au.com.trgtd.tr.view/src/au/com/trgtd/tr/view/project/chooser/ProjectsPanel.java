@@ -371,6 +371,41 @@ public class ProjectsPanel extends JPanel {
     }
 
     /**
+     * Expands every node of both trees, so that measuring the panel takes the
+     * projects in collapsed branches into account as well.
+     */
+    void expandAllForSizing() {
+        expand((DefaultMutableTreeNode)projectsTree.getModel().getRoot(), projectsTree);
+        expand((DefaultMutableTreeNode)futureTree.getModel().getRoot(), futureTree);
+    }
+
+    /**
+     * Puts the expansion back to what the filter calls for: everything expanded
+     * while a filter is in effect, collapsed otherwise.
+     */
+    void restoreExpansion() {
+        restoreExpansion(projectsTree);
+        restoreExpansion(futureTree);
+    }
+
+    private void restoreExpansion(JTree tree) {
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode)tree.getModel().getRoot();
+        if (isFiltering()) {
+            expand(root, tree);
+            return;
+        }
+        // Collapsing the children keeps the root itself expanded, which is the
+        // state a reloaded tree model leaves behind.
+        for (Enumeration e = root.children(); e.hasMoreElements(); ) {
+            collapse((DefaultMutableTreeNode)e.nextElement(), tree);
+        }
+    }
+
+    private boolean isFiltering() {
+        return new ProjectNodeBuilder(filterField.getText(), getSearchScope()).isFiltering();
+    }
+
+    /**
      * Removes the filter, so that a reused chooser starts without one.
      */
     public void resetFilter() {
@@ -647,7 +682,6 @@ public class ProjectsPanel extends JPanel {
         futureScrollPane = new javax.swing.JScrollPane();
         futureTree = this.getFutureProjectsTree();
 
-        setPreferredSize(new java.awt.Dimension(400, 600));
         setLayout(new java.awt.BorderLayout());
 
         tabbedPane.setName(""); // NOI18N
