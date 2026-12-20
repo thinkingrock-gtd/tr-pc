@@ -23,8 +23,33 @@
               value="https://repo1.maven.org/maven2/com/kichik/pecoff4j/pecoff4j/${pecoff4j.version}/pecoff4j-${pecoff4j.version}.jar"/>
     <property name="pecoff4j.jar" location="${build.tools.dir}/pecoff4j-${pecoff4j.version}.jar"/>
 
-    <target name="build-launchers" depends="suite.build-launchers,-set-windows-launcher-icon"
-            description="Creates the launchers and embeds the application icon into the Windows launchers."/>
+    <target name="build-launchers" depends="suite.build-launchers,-set-windows-launcher-icon,-set-macos-launcher-icon"
+            description="Creates the launchers and sets the application icon for the Windows and macOS launchers."/>
+
+    <!--
+        macOS Dock icon (#127)
+
+        On macOS the harness launcher (bin/trgtd) passes -Xdock:icon=$progdir/../../trgtd.icns. That only resolves
+        inside an .app bundle (Contents/Resources/trgtd.icns); in the unzipped build-zip distribution it points outside
+        the application folder. We ship the icon in the launcher etc/ folder and point the launcher there instead, which
+        works for both layouts, as build-mac copies the launcher bin/ and etc/ folders too.
+        app.icon.icns (project.properties) is used by build-mac for the icon of the .app bundle itself.
+    -->
+    <target name="-set-macos-launcher-icon">
+        <property name="macos.launcher" location="${build.launcher.dir}/bin/${app.name}"/>
+        <copy file="${app.icon.icns}" tofile="${build.launcher.dir}/etc/${app.name}.icns"/>
+        <replace file="${macos.launcher}" summary="true"
+                 token="-J-Xdock:icon=$progdir/../../$APPNAME.icns"
+                 value="-J-Xdock:icon=$progdir/../etc/$APPNAME.icns"/>
+        <fail message="Could not point the macOS Dock icon to etc/ in ${macos.launcher} - has the harness launcher changed?">
+            <condition>
+                <not>
+                    <resourcecontains resource="${macos.launcher}" substring="-J-Xdock:icon=$progdir/../etc/$APPNAME.icns"/>
+                </not>
+            </condition>
+        </fail>
+        <echo>Set the macOS Dock icon of ${macos.launcher} to etc/${app.name}.icns</echo>
+    </target>
 
     <target name="-download-pecoff4j">
         <mkdir dir="${build.tools.dir}"/>
