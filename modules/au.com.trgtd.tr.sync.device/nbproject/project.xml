@@ -220,10 +220,6 @@
                 <binary-origin>release/modules/ext/jackson-annotations-2.2.3.jar</binary-origin>
             </class-path-extension>
             <class-path-extension>
-                <runtime-relative-path>ext/dropbox-core-sdk-1.7.6.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/dropbox-core-sdk-1.7.6.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
                 <runtime-relative-path>ext/ddmlib-22.5.3.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/ddmlib-22.5.3.jar</binary-origin>
             </class-path-extension>
