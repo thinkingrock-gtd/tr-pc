@@ -47,6 +47,20 @@ This is done by a small Java tool in `build-tools/`, based on [pecoff4j](https:/
 which the build downloads from Maven Central into `build/tools/` (checksum verified).
 No additional software is needed, it works on any OS.
 
+#### macOS icon
+The macOS icon is `branding/core/core.jar/org/netbeans/core/startup/trgtd.icns` (configured as `app.icon.icns`
+in `nbproject/project.properties`). `build-launchers` copies it into the launcher `etc/` folder and points the
+Dock icon of the launcher (`bin/trgtd`) there, so it works both for the unzipped `build-zip` distribution
+and for the `.app` bundle created by `ant build-mac`, which also uses it as the bundle icon.
+
+The `.icns` was generated with [icnsutil](https://github.com/relikd/icnsutil) from `frame1024.png`, `frame512.png`
+and `frame256.png` (PNG entries 16-1024px, including Retina variants).
+
+When started from Finder, the launcher finds Java via `/usr/libexec/java_home`, which only knows JDKs
+installed in `/Library/Java/JavaVirtualMachines` (e.g. by the `.pkg` installers of Oracle, Adoptium, ...).
+A JDK installed with Homebrew must be symlinked there, otherwise TR can only be started from a terminal
+with `--jdkhome` or `jdkhome` set in `etc/trgtd.conf`.
+
 ### Run From NetBeans
 
 #### Precondition
