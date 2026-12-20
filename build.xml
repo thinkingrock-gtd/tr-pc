@@ -4,6 +4,66 @@
     <description>Builds trgtd distributions.</description>
     <import file="nbproject/build-impl.xml"/>
 
+    <!--
+        Windows launcher icon (#144)
+
+        The NetBeans harness copies its generic launchers (app.exe, app64.exe) without touching their icon.
+        We override build-launchers to embed our own icon into the copied launchers, so the icon is also part of
+        build-zip and of everything built on top of it (e.g. the installers, whose shortcuts take the icon from trgtd.exe).
+
+        The icon is set by a small pure Java tool (build-tools/), based on pecoff4j, which is downloaded
+        from Maven Central and verified by its checksum. This works on any build host, no wine or Windows tools required.
+    -->
+    <property name="app.icon.ico" location="branding/core/core.jar/org/netbeans/core/startup/app.ico"/>
+    <property name="build.tools.src.dir" location="build-tools/src"/>
+    <property name="build.tools.dir" location="build/tools"/>
+    <property name="pecoff4j.version" value="0.4.1"/>
+    <property name="pecoff4j.sha256" value="adc97f5795994581235582891f81de218239865dcd972d3b0c808e86b1f058c4"/>
+    <property name="pecoff4j.url"
+              value="https://repo1.maven.org/maven2/com/kichik/pecoff4j/pecoff4j/${pecoff4j.version}/pecoff4j-${pecoff4j.version}.jar"/>
+    <property name="pecoff4j.jar" location="${build.tools.dir}/pecoff4j-${pecoff4j.version}.jar"/>
+
+    <target name="build-launchers" depends="suite.build-launchers,-set-windows-launcher-icon"
+            description="Creates the launchers and embeds the application icon into the Windows launchers."/>
+
+    <target name="-download-pecoff4j">
+        <mkdir dir="${build.tools.dir}"/>
+        <get src="${pecoff4j.url}" dest="${pecoff4j.jar}" skipexisting="true" quiet="true"/>
+        <local name="pecoff4j.checksum.ok"/>
+        <checksum file="${pecoff4j.jar}" algorithm="SHA-256" property="${pecoff4j.sha256}"
+                  verifyproperty="pecoff4j.checksum.ok"/>
+        <fail message="Checksum mismatch for ${pecoff4j.jar} - delete it and retry.">
+            <condition>
+                <isfalse value="${pecoff4j.checksum.ok}"/>
+            </condition>
+        </fail>
+    </target>
+
+    <target name="-compile-build-tools" depends="-download-pecoff4j">
+        <mkdir dir="${build.tools.dir}/classes"/>
+        <javac srcdir="${build.tools.src.dir}" destdir="${build.tools.dir}/classes" classpath="${pecoff4j.jar}"
+               includeantruntime="false" release="17" encoding="UTF-8" debug="true"/>
+    </target>
+
+    <target name="-set-windows-launcher-icon" depends="-compile-build-tools">
+        <macrodef name="set-windows-icon">
+            <attribute name="exe"/>
+            <sequential>
+                <java classname="au.com.trgtd.tr.buildtools.SetWindowsIcon" fork="true" failonerror="true">
+                    <classpath>
+                        <pathelement location="${build.tools.dir}/classes"/>
+                        <pathelement location="${pecoff4j.jar}"/>
+                    </classpath>
+                    <arg file="@{exe}"/>
+                    <arg file="${app.icon.ico}"/>
+                </java>
+            </sequential>
+        </macrodef>
+        <set-windows-icon exe="${build.launcher.dir}/bin/${app.name}.exe"/>
+        <set-windows-icon exe="${build.launcher.dir}/bin/${app.name}64.exe"/>
+        <echo>Embedded ${app.icon.ico} into the Windows launchers.</echo>
+    </target>
+
     <target name="-bundle-osx" depends="build,build-launchers" description="Builds an application bundle for MacOSX.">
 
         <!-- create app directories -->
