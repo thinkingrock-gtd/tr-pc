@@ -39,6 +39,14 @@ This issue will be solved in #33.
   Unzip it, navigate inside into the bin and start the respective binary for your OS.
 - with `just` installed, you can simply run `just build-zip`
 
+#### Windows launcher icon
+The NetBeans harness ships generic Windows launchers (`trgtd.exe`, `trgtd64.exe`) with the default NetBeans icon.
+`build-launchers` (and thus `build-zip` and the installers) embeds the ThinkingRock icon
+(`branding/core/core.jar/org/netbeans/core/startup/app.ico`) into them.
+This is done by a small Java tool in `build-tools/`, based on [pecoff4j](https://github.com/kichik/pecoff4j),
+which the build downloads from Maven Central into `build/tools/` (checksum verified).
+No additional software is needed, it works on any OS.
+
 ### Run From NetBeans
 
 #### Precondition
