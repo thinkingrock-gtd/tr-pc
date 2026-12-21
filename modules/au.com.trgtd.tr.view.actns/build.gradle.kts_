@@ -24,4 +24,5 @@ dependencies {
 
     implementation(libs.glazedlists)
     implementation(libs.jaxb.api)
+    runtimeOnly(libs.jaxb.runtime)
 }
