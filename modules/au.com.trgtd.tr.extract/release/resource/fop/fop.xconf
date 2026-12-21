@@ -1,6 +1,4 @@
 <fop>
-    <base>nbinst:///resource/fop/</base>
-    <font-base>nbinst:///resource/fop/</font-base>
     <renderers>
         <renderer mime="application/pdf">
             <fonts>
