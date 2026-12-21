@@ -2,10 +2,10 @@
 apache-commons-email = "1.6.0"
 apache-commons-lang3 = "3.12.0"
 apache-commons-text = "1.12.0"
-batik = "1.6-1"
+batik = "1.19"
 ddmlib = "22.5.3"
 download-plugin = "5.6.0"
-fop = "0.95-1"
+fop = "2.11"
 glazedlists = "1.11.0"
 ical4j = "1.0.5.2"
 itext = "2.1.7"
@@ -31,7 +31,7 @@ xstream = "1.4.19"
 apache-commons-email = { module = "org.apache.commons:commons-email", version.ref = "apache-commons-email" }
 apache-commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "apache-commons-lang3" }
 apache-commons-text = { module = "org.apache.commons:commons-text", version.ref = "apache-commons-text" }
-batik-swing = { module = "batik:batik-swing", version.ref = "batik" }
+batik-swing = { module = "org.apache.xmlgraphics:batik-swing", version.ref = "batik" }
 ddmlib = { module = "com.android.tools.ddms:ddmlib", version.ref = "ddmlib" }
 fop = { module = "org.apache.xmlgraphics:fop", version.ref = "fop" }
 glazedlists = { module = "com.glazedlists:glazedlists", version.ref = "glazedlists" }

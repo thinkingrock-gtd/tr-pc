@@ -23,6 +23,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
 import java.util.List;
 
 import javax.xml.transform.Result;
@@ -32,12 +33,9 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.sax.SAXResult;
 import javax.xml.transform.stream.StreamSource;
-import org.apache.avalon.framework.configuration.Configuration;
-import org.apache.avalon.framework.configuration.ConfigurationException;
-
-import org.apache.avalon.framework.configuration.DefaultConfigurationBuilder;
 import org.apache.fop.apps.FOUserAgent;
 import org.apache.fop.apps.Fop;
+import org.apache.fop.apps.FopConfParser;
 import org.apache.fop.apps.FopFactory;
 import org.apache.xmlgraphics.util.MimeConstants;
 import org.xml.sax.SAXException;
@@ -60,16 +58,7 @@ public class XSLFO {
     public static void transform(File xmlfile, InputStream xsltfile, List<Param> params, File pdffile) { 
         System.out.print("Processing XSL-FO ... ");
         try {
-            // configure fopFactory as desired
-            FopFactory fopFactory = FopFactory.newInstance();
-
-            // load configuration
-            File configFile = Resources.FILE_FOP_CONFIG;
-            if (configFile != null) {
-                DefaultConfigurationBuilder cfgBuilder = new DefaultConfigurationBuilder();
-                Configuration cfg = cfgBuilder.buildFromFile(configFile);
-                fopFactory.setUserConfig(cfg);
-            }
+            FopFactory fopFactory = createFopFactory();
 
             FOUserAgent foUserAgent = fopFactory.newFOUserAgent();
 
@@ -97,11 +86,24 @@ public class XSLFO {
                 transformer.transform(src, res);
             }
             System.out.print("done");
-        } catch (SAXException | IOException | ConfigurationException | TransformerException e) {
+        } catch (SAXException | IOException | TransformerException e) {
             e.printStackTrace(System.err);
         } finally {
             System.out.println();
         }
+    }
+
+    /**
+     * Creates the FOP factory from the installed configuration file, if any.
+     * Relative font URLs in the configuration resolve against its directory.
+     */
+    private static FopFactory createFopFactory() throws IOException, SAXException {
+        File configFile = Resources.FILE_FOP_CONFIG;
+        if (configFile == null) {
+            URI baseUri = new File(".").toURI();
+            return FopFactory.newInstance(baseUri);
+        }
+        return new FopConfParser(configFile).getFopFactoryBuilder().build();
     }
 
 }
