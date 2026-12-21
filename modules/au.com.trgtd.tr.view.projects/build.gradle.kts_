@@ -21,5 +21,6 @@ dependencies {
     implementation(project(":tr.extract.reports"))
 
     implementation(libs.itext)
+    implementation(libs.poi)
     implementation(libs.jasperreports)
 }

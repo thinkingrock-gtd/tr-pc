@@ -39,10 +39,6 @@
                 <package>ca.odell.glazedlists.util.concurrent</package>
             </public-packages>
             <class-path-extension>
-                <!--
-                <runtime-relative-path>ext/glazedlists-1.7.0_java15.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/glazedlists-1.7.0_java15.jar</binary-origin>
-                -->
                 <runtime-relative-path>ext/glazedlists_java15.jar</runtime-relative-path>
                 <binary-origin>release/modules/ext/glazedlists_java15.jar</binary-origin>
             </class-path-extension>

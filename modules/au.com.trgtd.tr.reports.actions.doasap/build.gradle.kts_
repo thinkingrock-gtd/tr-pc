@@ -15,5 +15,6 @@ dependencies {
     implementation(project(":tr.model"))
 
     implementation(libs.itext)
+    implementation(libs.poi)
     implementation(libs.jasperreports)
 }

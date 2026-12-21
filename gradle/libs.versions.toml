@@ -22,6 +22,7 @@ miglayout-swing = "4.1"
 minimal-json = "0.9.4"
 netbeans-ide = "25"
 netbeans-api = "RELEASE250"
+poi = "3.7"
 super-csv = "2.4.0"
 swingx = "1.6.5-1"
 xstream = "1.4.19"
@@ -65,6 +66,7 @@ netbeans-modules-ide-kit = { module = "org.netbeans.modules:org-netbeans-modules
 netbeans-modules-core-multitabs-project = { module = "org.netbeans.modules:org-netbeans-core-multitabs-project", version.ref = "netbeans-api" }
 netbeans-modules-core-windows = { module = "org.netbeans.modules:org-netbeans-core-windows", version.ref = "netbeans-api" }
 netbeans-modules-projectapi-nb = { module = "org.netbeans.modules:org-netbeans-modules-projectapi-nb", version.ref = "netbeans-api" }
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
 supercsv = { module = "net.sf.supercsv:super-csv", version.ref = "super-csv" }
 swingx = { module = "org.swinglabs.swingx:swingx-core", version.ref = "swingx" }
 xstream = { module = "com.thoughtworks.xstream:xstream", version.ref = "xstream" }

@@ -82,10 +82,6 @@
                 <package>au.com.trgtd.tr.swing.mig</package>
                 <package>au.com.trgtd.tr.swing.time</package>
             </public-packages>
-            <class-path-extension>
-                <runtime-relative-path>ext/swing-layout-1.0.4.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/swing-layout-1.0.4.jar</binary-origin>
-            </class-path-extension>
         </data>
     </configuration>
 </project>

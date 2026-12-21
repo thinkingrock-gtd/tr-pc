@@ -15,5 +15,6 @@ dependencies {
     implementation(project(":au.com.trgtd.tr.resource"))
 
     implementation(libs.itext)
+    implementation(libs.poi)
     implementation(libs.jasperreports)
 }
