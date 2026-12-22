@@ -42,9 +42,9 @@ public class FormatTypeXmlEscapeTest {
     }
 
     @Test
-    public void escapingAmpersand_returnsEscapedUnicodeAmpersand() {
+    public void escapingAmpersand_returnsEscapedAmpersand() {
         String ascii = "a & b";
-        assertEquals("a &amp;#38; b", xml.escape(ascii));
+        assertEquals("a &amp; b", xml.escape(ascii));
     }
 
     @Test
