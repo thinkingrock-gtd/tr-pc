@@ -13,7 +13,8 @@ jackson-databind = "2.2.3"
 jasperreports = "5.1.0"
 java = "17"
 javax-mail = "1.4.7"
-jaxb-api = "2.3.0"
+jaxb-api = "2.3.3"
+jaxb-runtime = "2.3.9"
 jmdns = "3.4.2-r353-1"
 junit-jupiter = "5.10.1"
 junit4 = "4.13.2"
@@ -40,7 +41,8 @@ itext = { module = "com.lowagie:itext", version.ref = "itext" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-databind" }
 jasperreports = { module = "net.sf.jasperreports:jasperreports", version.ref = "jasperreports" }
 javax-mail = { module = "javax.mail:mail", version.ref = "javax-mail" }
-jaxb-api = { module = "javax.xml.bind:jaxb-api", version.ref = "jaxb-api" }
+jaxb-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version.ref = "jaxb-api" }
+jaxb-runtime = { module = "org.glassfish.jaxb:jaxb-runtime", version.ref = "jaxb-runtime" }
 jmdns = { module = "com.github.rickyclarkson:jmdns", version.ref = "jmdns" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit-jupiter" }
