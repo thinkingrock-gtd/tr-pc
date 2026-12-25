@@ -12,8 +12,8 @@
                 <package>javax.activation</package>
             </public-packages>
             <class-path-extension>
-                <runtime-relative-path>ext/activation.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/activation.jar</binary-origin>
+                <runtime-relative-path>ext/jakarta.activation-1.2.2.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jakarta.activation-1.2.2.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>
