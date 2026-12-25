@@ -8,6 +8,8 @@ download-plugin = "5.6.0"
 fop = "2.11"
 glazedlists = "1.11.0"
 ical4j = "1.0.5.2"
+# jasperreports 5.1.0 depends on itext 2.1.7.js2 (a Jaspersoft build, not on Maven Central). The NetBeans
+# build ships that jar; gradle declares 2.1.7 explicitly so that it resolves from Maven Central.
 itext = "2.1.7"
 jackson-databind = "2.2.3"
 jakarta-mail = "1.6.7"
