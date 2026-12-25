@@ -22,6 +22,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.mail.DefaultAuthenticator;
+import org.apache.commons.mail.EmailConstants;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.SimpleEmail;
 import org.netbeans.api.progress.*;
@@ -108,7 +109,12 @@ public class SMTPSender {
             email.setSSLOnConnect(smtp.ssl);
             email.setFrom(from);
             email.setSubject(subject);
-            email.setMsg(body);
+            if (StringUtils.isEmpty(body)) {
+                // setMsg() rejects an empty text
+                email.setContent("", EmailConstants.TEXT_PLAIN);
+            } else {
+                email.setMsg(body);
+            }
             email.addTo(to);
             email.send();
             progress(4);

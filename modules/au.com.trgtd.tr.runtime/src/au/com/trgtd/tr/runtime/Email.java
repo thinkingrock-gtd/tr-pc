@@ -18,6 +18,8 @@
 package au.com.trgtd.tr.runtime;
 
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Runtime command for sending an email.
@@ -47,8 +49,16 @@ public class Email {
 //          Runtime.exec(new String[]{"open", "mailto:" + encTo + "?subject=" + encSubject + "&body=" + encBody});
             Runtime.exec(new String[]{"open", "mailto:" + to + "?subject=" + subject + "&body=" + body});
         } else if (Runtime.LINUX || Runtime.UNIX) {
-            String[] args = new String[]{"xdg-email", "--utf8", "--subject", subject, "--body", body, "mailto:" + to};
-            Runtime.exec(args);
+            // xdg-email fails if --subject or --body has an empty argument
+            List<String> args = new ArrayList<>(List.of("xdg-email", "--utf8"));
+            if (subject != null && !subject.isEmpty()) {
+                args.addAll(List.of("--subject", subject));
+            }
+            if (body != null && !body.isEmpty()) {
+                args.addAll(List.of("--body", body));
+            }
+            args.add("mailto:" + to);
+            Runtime.exec(args.toArray(String[]::new));
         } else if (Runtime.WIN95 || Runtime.WIN98) {
             Runtime.exec(new String[]{"command.com", "/C", "start", "mailto:" + encTo + "?subject=" + encSubject + "\"&\"body=" + encBody});
         } else if (Runtime.WINDOWS) {
