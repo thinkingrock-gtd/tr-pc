@@ -173,12 +173,12 @@ public class SMTPPanel extends javax.swing.JPanel {
     }
 
     void store() {
-        EmailPrefs.setSMTPHost(hostField.getText());
-        EmailPrefs.setSMTPUser(userField.getText());
+        EmailPrefs.setSMTPHost(hostField.getText().trim());
+        EmailPrefs.setSMTPUser(userField.getText().trim());
         EmailPrefs.setSMTPPass(new String(passField.getPassword()));
         EmailPrefs.setSMTPSSL(sslCheck.isSelected());
         try {
-            EmailPrefs.setSMTPPort(Integer.parseInt(portField.getText()));
+            EmailPrefs.setSMTPPort(Integer.parseInt(portField.getText().trim()));
         } catch (NumberFormatException nfe) {
         }
         if (directAllRadio.isSelected()) {
@@ -195,7 +195,7 @@ public class SMTPPanel extends javax.swing.JPanel {
     }
 
     private void testConnection() {
-        String host = hostField.getText();
+        String host = hostField.getText().trim();
         if (StringUtils.isBlank(host)) {
             showTestFailure();
             return;
@@ -203,7 +203,7 @@ public class SMTPPanel extends javax.swing.JPanel {
 
         int port = 0;
         try {
-            port = Integer.parseInt(portField.getText());
+            port = Integer.parseInt(portField.getText().trim());
         } catch (NumberFormatException nfe) {
         }
         if (port < 1) {
@@ -211,7 +211,7 @@ public class SMTPPanel extends javax.swing.JPanel {
             return;
         }
 
-        String user = userField.getText();
+        String user = userField.getText().trim();
         String pass = new String(passField.getPassword());
         boolean ssl = sslCheck.isSelected();
 
