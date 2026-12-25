@@ -10,12 +10,12 @@
                     <build-prerequisite/>
                     <compile-dependency/>
                     <run-dependency>
-                        <specification-version>3.5.1</specification-version>
+                        <specification-version>4.0</specification-version>
                     </run-dependency>
                 </dependency>
             </module-dependencies>
             <public-packages>
-                <package>com.sun.mail.dsn</package>
+                <package>com.sun.mail.auth</package>
                 <package>com.sun.mail.handlers</package>
                 <package>com.sun.mail.iap</package>
                 <package>com.sun.mail.imap</package>
@@ -23,6 +23,7 @@
                 <package>com.sun.mail.pop3</package>
                 <package>com.sun.mail.smtp</package>
                 <package>com.sun.mail.util</package>
+                <package>com.sun.mail.util.logging</package>
                 <package>javax.mail</package>
                 <package>javax.mail.event</package>
                 <package>javax.mail.internet</package>
@@ -30,28 +31,8 @@
                 <package>javax.mail.util</package>
             </public-packages>
             <class-path-extension>
-                <runtime-relative-path>ext/dsn.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/dsn.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/mail.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/mail.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/pop3.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/pop3.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/smtp.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/smtp.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/mailapi.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/mailapi.jar</binary-origin>
-            </class-path-extension>
-            <class-path-extension>
-                <runtime-relative-path>ext/imap.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/imap.jar</binary-origin>
+                <runtime-relative-path>ext/jakarta.mail-1.6.7.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/jakarta.mail-1.6.7.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>
