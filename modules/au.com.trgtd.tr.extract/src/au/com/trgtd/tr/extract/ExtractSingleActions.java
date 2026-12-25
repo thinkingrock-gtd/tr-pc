@@ -120,7 +120,7 @@ public class ExtractSingleActions {
         if (!topicAll && !topicValue.equals(action.getTopic().getName())) {
             return true;
         }        
-        if (!contextAll && !contextValue.equals(ExtractUtils.getContext(action))) {
+        if (!contextAll && !contextValue.equals(ExtractUtils.getContextName(action))) {
             return true;
         }
         return false;

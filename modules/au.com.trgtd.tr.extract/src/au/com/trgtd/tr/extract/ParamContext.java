@@ -88,8 +88,6 @@ public class ParamContext extends Param {
             }                   
             if (formatType == FormatType.CSV) {
                 name = "\"" + name.replace("\"", "\"\"") + "\"";
-            } else {
-                name = formatType.escape(name);
             }            
             items.add(new Item(context.getName(), name));            
         }
