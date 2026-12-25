@@ -17,13 +17,15 @@
  */
 package au.com.trgtd.tr.view.someday.screen;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import ca.odell.glazedlists.BasicEventList;
 import ca.odell.glazedlists.EventList;
 import ca.odell.glazedlists.FilterList;
 import ca.odell.glazedlists.SortedList;
 import ca.odell.glazedlists.matchers.MatcherEditor;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.BorderLayout;
@@ -93,9 +95,12 @@ public class SomedaysPanel extends JPanel implements ListSelectionListener, Obse
         
         refsSortedList = new SortedList<>(refsFilterList);
         refsTableFormat = new SomedaysTableFormat();
-        refsTableModel = new EventTableModel<>(refsSortedList, refsTableFormat);
+        // one swing thread proxy shared by table and selection model
+        refsSortedListProxy = GlazedListsSwing.swingThreadProxyList(refsSortedList);
+        refsTableModel = new DefaultEventTableModel<>(refsSortedListProxy, refsTableFormat);
         
         futuresTable = new JXTable(refsTableModel);
+        TableRepaint.repaintOnRowsDeleted(futuresTable);
         futuresTable.getActionMap().remove("find");
         futuresTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         futuresTable.setAutoCreateRowSorter(false);
@@ -114,10 +119,10 @@ public class SomedaysPanel extends JPanel implements ListSelectionListener, Obse
         futuresTable.setShowVerticalLines(false);
 //      futuresTable.setGridColor(Color.lightGray);
         
-        selectionModel = new EventSelectionModel<>(refsSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(refsSortedListProxy);
         selectionModel.addListSelectionListener(this);
-////    selectionModel.setSelectionMode(EventSelectionModel.SINGLE_SELECTION);
-        selectionModel.setSelectionMode(EventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+////    selectionModel.setSelectionMode(DefaultEventSelectionModel.SINGLE_SELECTION);
+        selectionModel.setSelectionMode(DefaultEventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
     
         selectionModel.setEnabled(true);
         futuresTable.setSelectionModel(selectionModel);
@@ -133,7 +138,7 @@ public class SomedaysPanel extends JPanel implements ListSelectionListener, Obse
         futuresTable.setDefaultRenderer(Topic.class,
                 new SomedaysTableFormat.TopicRenderer());
         
-        tableSorter = new TableComparatorChooser<>(futuresTable, refsSortedList, true);
+        tableSorter = TableComparatorChooser.install(futuresTable, refsSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
         
         futuresTable.addKeyListener(new KeyAdapter() {
             @Override
@@ -315,10 +320,11 @@ public class SomedaysPanel extends JPanel implements ListSelectionListener, Obse
     
     private JXTable futuresTable;
     private SomedaysTableFormat refsTableFormat;
-    private EventTableModel<Future> refsTableModel;
+    private DefaultEventTableModel<Future> refsTableModel;
     private Collection<Future> refsList;
     private EventList<Future> refsEventList;
-    private EventSelectionModel<Future> selectionModel;
+    private DefaultEventSelectionModel<Future> selectionModel;
     private SortedList<Future> refsSortedList;
+    private EventList<Future> refsSortedListProxy;
     private TableComparatorChooser<Future> tableSorter;
 }

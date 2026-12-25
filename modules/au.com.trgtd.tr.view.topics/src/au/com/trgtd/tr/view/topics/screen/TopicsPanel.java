@@ -17,11 +17,13 @@
  */
 package au.com.trgtd.tr.view.topics.screen;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import ca.odell.glazedlists.BasicEventList;
 import ca.odell.glazedlists.EventList;
 import ca.odell.glazedlists.SortedList;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.BorderLayout;
@@ -86,9 +88,12 @@ public class TopicsPanel extends JPanel implements ListSelectionListener, Observ
         topicSortedList.setMode(SortedList.AVOID_MOVING_ELEMENTS);
         
         topicTableFormat = new TopicsTableFormat();
-        topicEventTableModel = new EventTableModel<>(topicSortedList, topicTableFormat);
+        // one swing thread proxy shared by table and selection model
+        topicSortedListProxy = GlazedListsSwing.swingThreadProxyList(topicSortedList);
+        topicEventTableModel = new DefaultEventTableModel<>(topicSortedListProxy, topicTableFormat);
         
         topicTable = new JXTable(topicEventTableModel);
+        TableRepaint.repaintOnRowsDeleted(topicTable);
         topicTable.getActionMap().remove("find");
         topicTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         topicTable.setAutoCreateRowSorter(false);
@@ -104,9 +109,9 @@ public class TopicsPanel extends JPanel implements ListSelectionListener, Observ
         topicTable.setShowVerticalLines(false);
 //      topicTable.setGridColor(Color.lightGray);
         
-        selectionModel = new EventSelectionModel<>(topicSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(topicSortedListProxy);
         selectionModel.addListSelectionListener(this);
-        selectionModel.setSelectionMode(EventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        selectionModel.setSelectionMode(DefaultEventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         selectionModel.setEnabled(true);
         topicTable.setSelectionModel(selectionModel);
         
@@ -117,7 +122,7 @@ public class TopicsPanel extends JPanel implements ListSelectionListener, Observ
         topicTable.setDefaultRenderer(TopicsTableFormat.TopicName.class, new TopicsTableFormat.TopicNameRenderer());
         topicTable.setDefaultRenderer(TopicsTableFormat.TopicDesc.class, new TopicsTableFormat.TopicDescRenderer());
         
-        tableSorter = new TableComparatorChooser<>(topicTable, topicSortedList, true);
+        tableSorter = TableComparatorChooser.install(topicTable, topicSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
         
         topicTable.addKeyListener(new KeyAdapter() {
             @Override
@@ -294,10 +299,11 @@ public class TopicsPanel extends JPanel implements ListSelectionListener, Observ
     private TopicsTableFormat topicTableFormat;
     private Collection<Topic> topicList;
     private EventList<Topic> topicEventList;
-    private EventSelectionModel<Topic> selectionModel;
-    private EventTableModel<Topic> topicEventTableModel;
+    private DefaultEventSelectionModel<Topic> selectionModel;
+    private DefaultEventTableModel<Topic> topicEventTableModel;
     private ListSelectionModel tableSelectionModel;
     private SortedList<Topic> topicSortedList;
+    private EventList<Topic> topicSortedListProxy;
     private TableComparatorChooser<Topic> tableSorter;
     private TopicDialog topicDialog;
     

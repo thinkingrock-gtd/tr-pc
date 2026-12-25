@@ -17,11 +17,13 @@
  */
 package au.com.trgtd.tr.view.contexts.screen;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import ca.odell.glazedlists.BasicEventList;
 import ca.odell.glazedlists.EventList;
 import ca.odell.glazedlists.SortedList;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.BorderLayout;
@@ -86,9 +88,12 @@ public class ContextsPanel extends JPanel implements ListSelectionListener, Obse
         contextSortedList.setMode(SortedList.AVOID_MOVING_ELEMENTS);
         
         contextTableFormat = new ContextsTableFormat();
-        contextEventTableModel = new EventTableModel<>(contextSortedList, contextTableFormat);
+        // one swing thread proxy shared by table and selection model
+        contextSortedListProxy = GlazedListsSwing.swingThreadProxyList(contextSortedList);
+        contextEventTableModel = new DefaultEventTableModel<>(contextSortedListProxy, contextTableFormat);
         
         contextTable = new JXTable(contextEventTableModel);
+        TableRepaint.repaintOnRowsDeleted(contextTable);
         contextTable.getActionMap().remove("find");
         contextTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         contextTable.setAutoCreateRowSorter(false);
@@ -104,7 +109,7 @@ public class ContextsPanel extends JPanel implements ListSelectionListener, Obse
         contextTable.setShowVerticalLines(false);
 //      contextTable.setGridColor(Color.lightGray);
         
-        selectionModel = new EventSelectionModel<>(contextSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(contextSortedListProxy);
         selectionModel.addListSelectionListener(this);
         selectionModel.setSelectionMode(selectionModel.MULTIPLE_INTERVAL_SELECTION);
         selectionModel.setEnabled(true);
@@ -116,7 +121,7 @@ public class ContextsPanel extends JPanel implements ListSelectionListener, Obse
         
         contextTable.setDefaultRenderer(Context.class, new ContextsTableFormat.ContextRenderer());
         
-        tableSorter = new TableComparatorChooser<>(contextTable, contextSortedList, true);
+        tableSorter = TableComparatorChooser.install(contextTable, contextSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
         
         contextTable.addKeyListener(new KeyAdapter() {
             public void keyPressed(KeyEvent e) {
@@ -304,10 +309,11 @@ public class ContextsPanel extends JPanel implements ListSelectionListener, Obse
     private ContextsTableFormat contextTableFormat;
     private Collection<Context> contextList;
     private EventList<Context> contextEventList;
-    private EventSelectionModel<Context> selectionModel;
-    private EventTableModel<Context> contextEventTableModel;
+    private DefaultEventSelectionModel<Context> selectionModel;
+    private DefaultEventTableModel<Context> contextEventTableModel;
     private ListSelectionModel tableSelectionModel;
     private SortedList<Context> contextSortedList;
+    private EventList<Context> contextSortedListProxy;
     private TableComparatorChooser<Context> tableSorter;
     private ContextDialog contextDialog;
     

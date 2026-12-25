@@ -17,6 +17,7 @@
  */
 package au.com.trgtd.tr.view.actns.screens;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import au.com.trgtd.tr.services.Services;
 import au.com.trgtd.tr.swing.StyledString;
 import au.com.trgtd.tr.swing.StyledStringRenderer;
@@ -41,8 +42,9 @@ import ca.odell.glazedlists.event.ListEvent;
 import ca.odell.glazedlists.gui.TableFormat;
 import ca.odell.glazedlists.matchers.CompositeMatcherEditor;
 import ca.odell.glazedlists.matchers.MatcherEditor;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.EventQueue;
@@ -138,13 +140,16 @@ public class ReviewActionsPanel extends JPanel implements ListSelectionListener,
 
         actionsTableFormat = new ReviewActionsTableFormat(screen);
 
-        actionsTableModel = new EventTableModel<>(actionsSortedList, actionsTableFormat);
+        // one swing thread proxy shared by table and selection model
+        actionsSortedListProxy = GlazedListsSwing.swingThreadProxyList(actionsSortedList);
+        actionsTableModel = new DefaultEventTableModel<>(actionsSortedListProxy, actionsTableFormat);
 
 //        actionsTable = new JXTable(actionsTableModel);
 //        actionsTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         actionsTable = new JXTable();
         actionsTable.getActionMap().remove("find");
         actionsTable.setModel(actionsTableModel);
+        TableRepaint.repaintOnRowsDeleted(actionsTable);
 
         actionsTable.setAutoCreateRowSorter(false);
         actionsTable.setRowSorter(null);
@@ -162,12 +167,12 @@ public class ReviewActionsPanel extends JPanel implements ListSelectionListener,
         actionsTable.setShowVerticalLines(false);
 //      actionsTable.setGridColor(Color.lightGray);
 
-        selectionModel = new EventSelectionModel<>(actionsSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(actionsSortedListProxy);
 
         selectionModel.addListSelectionListener(this);
 
-//      selectionModel.setSelectionMode(EventSelectionModel.SINGLE_SELECTION);
-        selectionModel.setSelectionMode(EventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+//      selectionModel.setSelectionMode(DefaultEventSelectionModel.SINGLE_SELECTION);
+        selectionModel.setSelectionMode(DefaultEventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         
         selectionModel.setEnabled(true);
         actionsTable.setSelectionModel(selectionModel);
@@ -191,7 +196,7 @@ public class ReviewActionsPanel extends JPanel implements ListSelectionListener,
 
         actionsTable.setDefaultRenderer(StyledString.class, new StyledStringRenderer());
 
-        tableSorter = new TableComparatorChooser<>(actionsTable, actionsSortedList, true);
+        tableSorter = TableComparatorChooser.install(actionsTable, actionsSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
 
         actionsTable.addKeyListener(new KeyAdapter() {
             @Override
@@ -570,11 +575,12 @@ public class ReviewActionsPanel extends JPanel implements ListSelectionListener,
     private final ActionsProvider actionsProvider;
     public JXTable actionsTable;
     private ReviewActionsTableFormat actionsTableFormat;
-    private EventTableModel<Action> actionsTableModel;
+    private DefaultEventTableModel<Action> actionsTableModel;
     private Collection<Action> actionsList;
     private EventList<Action> actionsEventList;
     private FilterList<Action> actionsFilterList;
     public SortedList<Action> actionsSortedList;
-    private EventSelectionModel<Action> selectionModel;
+    private EventList<Action> actionsSortedListProxy;
+    private DefaultEventSelectionModel<Action> selectionModel;
     private TableComparatorChooser<Action> tableSorter;
 }

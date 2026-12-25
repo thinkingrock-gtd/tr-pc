@@ -17,11 +17,13 @@
  */
 package au.com.trgtd.tr.view.delegates.screen;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import ca.odell.glazedlists.BasicEventList;
 import ca.odell.glazedlists.EventList;
 import ca.odell.glazedlists.SortedList;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.BorderLayout;
@@ -88,9 +90,12 @@ public class ActorPanel extends JPanel implements ListSelectionListener, Observe
         actorSortedList.setMode(SortedList.AVOID_MOVING_ELEMENTS);
         
         actorTableFormat = new ActorsTableFormat();
-        actorEventTableModel = new EventTableModel<>(actorSortedList, actorTableFormat);
+        // one swing thread proxy shared by table and selection model
+        actorSortedListProxy = GlazedListsSwing.swingThreadProxyList(actorSortedList);
+        actorEventTableModel = new DefaultEventTableModel<>(actorSortedListProxy, actorTableFormat);
         
         actorTable = new JXTable(actorEventTableModel);
+        TableRepaint.repaintOnRowsDeleted(actorTable);
         actorTable.getActionMap().remove("find");
         actorTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         actorTable.setAutoCreateRowSorter(false);
@@ -106,9 +111,9 @@ public class ActorPanel extends JPanel implements ListSelectionListener, Observe
         actorTable.setShowVerticalLines(false);
 //      actorTable.setGridColor(Color.lightGray);
         
-        selectionModel = new EventSelectionModel<>(actorSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(actorSortedListProxy);
         selectionModel.addListSelectionListener(this);
-        selectionModel.setSelectionMode(EventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        selectionModel.setSelectionMode(DefaultEventSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         selectionModel.setEnabled(true);
         actorTable.setSelectionModel(selectionModel);
         
@@ -116,7 +121,7 @@ public class ActorPanel extends JPanel implements ListSelectionListener, Observe
             actorTable.getColumnModel().getColumn(c).setPreferredWidth(actorTableFormat.getColumnWidth(c));
         }
         
-        tableSorter = new TableComparatorChooser<>(actorTable, actorSortedList, true);
+        tableSorter = TableComparatorChooser.install(actorTable, actorSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
 
         actorTable.addKeyListener(new KeyAdapter() {
             @Override
@@ -295,9 +300,10 @@ public class ActorPanel extends JPanel implements ListSelectionListener, Observe
     private ActorsTableFormat actorTableFormat;
     private Collection<Actor> actorList;
     private EventList<Actor> actorEventList;
-    private EventSelectionModel<Actor> selectionModel;
-    private EventTableModel<Actor> actorEventTableModel;
+    private DefaultEventSelectionModel<Actor> selectionModel;
+    private DefaultEventTableModel<Actor> actorEventTableModel;
     private SortedList<Actor> actorSortedList;
+    private EventList<Actor> actorSortedListProxy;
     private TableComparatorChooser<Actor> tableSorter;
     private ActorDialog actorDialog;
 

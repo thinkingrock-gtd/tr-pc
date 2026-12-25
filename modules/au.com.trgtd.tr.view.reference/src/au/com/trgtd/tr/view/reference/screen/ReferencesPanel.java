@@ -17,13 +17,15 @@
  */
 package au.com.trgtd.tr.view.reference.screen;
 
+import au.com.trgtd.tr.swing.TableRepaint;
 import ca.odell.glazedlists.BasicEventList;
 import ca.odell.glazedlists.EventList;
 import ca.odell.glazedlists.FilterList;
 import ca.odell.glazedlists.SortedList;
 import ca.odell.glazedlists.matchers.MatcherEditor;
-import ca.odell.glazedlists.swing.EventSelectionModel;
-import ca.odell.glazedlists.swing.EventTableModel;
+import ca.odell.glazedlists.swing.DefaultEventSelectionModel;
+import ca.odell.glazedlists.swing.DefaultEventTableModel;
+import ca.odell.glazedlists.swing.GlazedListsSwing;
 import ca.odell.glazedlists.swing.TableComparatorChooser;
 import ca.odell.glazedlists.util.concurrent.Lock;
 import java.awt.BorderLayout;
@@ -93,9 +95,12 @@ public class ReferencesPanel extends JPanel implements ListSelectionListener, Ob
         
         refsSortedList = new SortedList<>(refsFilterList);
         refsTableFormat = new ReferencesTableFormat();
-        refsTableModel = new EventTableModel<>(refsSortedList, refsTableFormat);
+        // one swing thread proxy shared by table and selection model
+        refsSortedListProxy = GlazedListsSwing.swingThreadProxyList(refsSortedList);
+        refsTableModel = new DefaultEventTableModel<>(refsSortedListProxy, refsTableFormat);
         
         refsTable = new JXTable(refsTableModel);
+        TableRepaint.repaintOnRowsDeleted(refsTable);
         refsTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         refsTable.setAutoCreateRowSorter(false);
         refsTable.setRowSorter(null);
@@ -112,9 +117,9 @@ public class ReferencesPanel extends JPanel implements ListSelectionListener, Ob
 
         refsTable.getActionMap().remove("find");
 
-        selectionModel = new EventSelectionModel<>(refsSortedList);
+        selectionModel = new DefaultEventSelectionModel<>(refsSortedListProxy);
         selectionModel.addListSelectionListener(this);
-        selectionModel.setSelectionMode(EventSelectionModel.SINGLE_SELECTION);
+        selectionModel.setSelectionMode(DefaultEventSelectionModel.SINGLE_SELECTION);
         selectionModel.setEnabled(true);
         refsTable.setSelectionModel(selectionModel);
         
@@ -129,7 +134,7 @@ public class ReferencesPanel extends JPanel implements ListSelectionListener, Ob
         refsTable.setDefaultRenderer(Topic.class,
                 new ReferencesTableFormat.TopicRenderer());
         
-        tableSorter = new TableComparatorChooser<>(refsTable, refsSortedList, true);
+        tableSorter = TableComparatorChooser.install(refsTable, refsSortedList, TableComparatorChooser.MULTIPLE_COLUMN_MOUSE);
         
         refsTable.addKeyListener(new KeyAdapter() {
             @Override
@@ -313,10 +318,11 @@ public class ReferencesPanel extends JPanel implements ListSelectionListener, Ob
     
     private JXTable refsTable;
     private ReferencesTableFormat refsTableFormat;
-    private EventTableModel<Information> refsTableModel;
+    private DefaultEventTableModel<Information> refsTableModel;
     private Collection<Information> refsList;
     private EventList<Information> refsEventList;
-    private EventSelectionModel<Information> selectionModel;
+    private DefaultEventSelectionModel<Information> selectionModel;
     private SortedList<Information> refsSortedList;
+    private EventList<Information> refsSortedListProxy;
     private TableComparatorChooser<Information> tableSorter;
 }
