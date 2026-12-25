@@ -50,7 +50,6 @@ public abstract class Extract {
                 return "";
             }
             if (this == XML) {
-                string = string.replace("&", "&#38;");
                 return StringEscapeUtils.escapeXml10(string);
             }
             if (this == CSV) {

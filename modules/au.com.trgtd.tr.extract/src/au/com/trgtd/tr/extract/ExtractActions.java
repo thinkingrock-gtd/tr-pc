@@ -372,7 +372,7 @@ public class ExtractActions {
         if (!topicAll && !topicValue.equals(action.getTopic().getName())) {
             return true;
         }        
-        return !contextAll && !contextValue.equals(ExtractUtils.getContext(action));
+        return !contextAll && !contextValue.equals(ExtractUtils.getContextName(action));
     }
     
 }

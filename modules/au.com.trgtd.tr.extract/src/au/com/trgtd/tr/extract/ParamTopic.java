@@ -70,8 +70,6 @@ public class ParamTopic extends Param {
             String name = topic.getName();
             if (formatType == FormatType.CSV) {
                 name = "\"" + name.replace("\"", "\"\"") + "\"";
-            } else {
-                name = formatType.escape(name);
             }
                         
             items.add(new Item(topic.getName(), name));

@@ -210,11 +210,16 @@ public class ExtractUtils {
     }
 
     public static synchronized String getContext(Action action) {
+        return escape(getContextName(action));
+    }
+
+    /** Gets the unescaped context name of the action, prefixed with @. */
+    public static String getContextName(Action action) {
         String context = action.getContext().getName().trim();
         if (!context.startsWith("@")) {
             context = "@" + context;
         }
-        return escape(context);
+        return context;
     }
 
     public static synchronized String getTopic(Action action) {
