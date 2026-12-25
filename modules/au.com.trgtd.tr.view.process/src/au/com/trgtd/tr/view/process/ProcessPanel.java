@@ -671,48 +671,56 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
             }
         }
         
-        sendEmail(addr, subject, message, team);                
-        
-        Date today = Calendar.getInstance().getTime();        
-        if (ActionPrefs.isNoteDelegateEmail()) {
-            addToNotes(getMsg("MSG_EmailSent", Constants.DATE_TIME_FORMAT_FIXED.format(today), name.trim()));
-        }
+        Thought emailedThought = thought;
+        String delegateName = name.trim();
+        sendEmail(addr, subject, message, team, () -> {
+            if (!ActionPrefs.isNoteDelegateEmail()) {
+                return;
+            }
+            if (thought != emailedThought) {
+                LOG.info("Thought has been processed meanwhile, email sent note not added.");
+                return;
+            }
+            Date now = Calendar.getInstance().getTime();
+            addToNotes(getMsg("MSG_EmailSent", Constants.DATE_TIME_FORMAT_FIXED.format(now), delegateName));
+        });
     }
 
-    private void sendEmail(String to, String subject, String body, boolean team) {
+    private void sendEmail(String to, String subject, String body, boolean team, Runnable onSent) {
         if (!to.contains("@")) {
-            sendEmailIndirect(to, subject, body);                                
+            sendEmailIndirect(to, subject, body, onSent);
             return;
         }
         switch (EmailPrefs.getDelegateEmailMethod()) {                
             case DIRECT_ALL:
-                sendEmailDirect(to, subject, body);
+                sendEmailDirect(to, subject, body, onSent);
                 break;
             case DIRECT_TEAM:
                 if (team) {
-                    sendEmailDirect(to, subject, body);
+                    sendEmailDirect(to, subject, body, onSent);
                 } else {
-                    sendEmailIndirect(to, subject, body);                    
+                    sendEmailIndirect(to, subject, body, onSent);
                 }
                 break;
             case EMAIL_CLIENT:                
-            default:          
-                sendEmailIndirect(to, subject, body);                
+            default:
+                sendEmailIndirect(to, subject, body, onSent);
         }        
     }
     
-    // Send email directly using SMTP
-    private void sendEmailDirect(String to, String subject, String body) {                
+    // Send email directly using SMTP, onSent is run after the email has been sent
+    private void sendEmailDirect(String to, String subject, String body, Runnable onSent) {
         if (SMTPSender.isValidSMTPPreferences()) {
-            SMTPSender.send(to, subject, body);
+            SMTPSender.send(to, subject, body, onSent);
         } else {
-            sendEmailIndirect(to, subject, body);                                        
+            sendEmailIndirect(to, subject, body, onSent);
         }
     }
 
-    // Send email indirectly using email client application.
-    private void sendEmailIndirect(String to, String subject, String body) {        
+    // Send email indirectly using email client application, onSent is run after handing it over.
+    private void sendEmailIndirect(String to, String subject, String body, Runnable onSent) {
         Email.email(to, subject, body, ActionPrefs.getEmailEncoding());
+        onSent.run();
     }
     
     private void changedScheduledDate() {

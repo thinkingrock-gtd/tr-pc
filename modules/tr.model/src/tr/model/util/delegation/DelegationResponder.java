@@ -17,15 +17,9 @@
  */
 package tr.model.util.delegation;
 
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.mail.DefaultAuthenticator;
-import org.apache.commons.mail.EmailException;
-import org.apache.commons.mail.SimpleEmail;
-import org.netbeans.api.progress.ProgressHandle;
-import org.openide.util.NbBundle;
 import tr.model.action.Action;
 import tr.model.thought.Thought;
 import tr.model.util.DataServices;
@@ -59,7 +53,6 @@ class DelegationResponder {
 
     private final Action delegationAction;
     private final Thought delegationThought;
-    private ProgressHandle progressHandle;
    
     /**
      * Create a new instance for a delegation action.
@@ -120,50 +113,9 @@ class DelegationResponder {
         
         String dd = getResponseDelegateData(delegationAction).serialize();
         
-        try {
-            progressStart(5);
-            progress(1);
-            progress(2);
-            progress(3);            
-            SimpleEmail email = new SimpleEmail();
-            email.setHostName(smtp.host);
-            email.setSmtpPort(smtp.port);
-            email.setAuthenticator(new DefaultAuthenticator(smtp.user, smtp.pass));
-            email.setSSLOnConnect(smtp.ssl);
-            email.setFrom(from);
-            email.setSubject(delegationAction.getDescription());
-            email.setMsg(delegationAction.getNotes() + "\n\n" + dd);
-            email.addTo(reply);
-            email.send();
-            progress(4);
-            progress(5);
-            progressFinish();            
+        String body = delegationAction.getNotes() + "\n\n" + dd;
+        if (SMTPSender.send(smtp, from, reply, delegationAction.getDescription(), body)) {
             LOG.log(Level.INFO, "Emailed delegation response.");
-        } catch (EmailException e) {
-            LOG.log(Level.SEVERE, "Failed to send email. Check Email SMTP settings.", e);
-        }
-    }    
-    
-    private void progressStart(int units) {
-        progressHandle = ProgressHandle.createHandle(NbBundle.getMessage(SMTPSender.class, "sending.email"));        
-        progressHandle.start(units);
-        sleep(400);        
-    }
-    
-    private void progress(int units) {
-        progressHandle.progress(units);
-        sleep(400);        
-    }
-    
-    private void progressFinish() {
-        progressHandle.finish();
-        sleep(500);
-    }
-
-    private void sleep(long millis) {
-        try {
-            TimeUnit.MILLISECONDS.sleep(millis);
-        } catch (InterruptedException ex) {
         }
     }
     
