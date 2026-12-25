@@ -11,6 +11,6 @@ dependencies {
     implementation(project(":tr.model"))
 
     implementation(libs.apache.commons.lang3)
-    implementation(libs.javax.mail)
+    implementation(libs.jakarta.mail)
     implementation(libs.miglayout.swing)
 }

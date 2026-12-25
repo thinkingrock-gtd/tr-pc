@@ -116,7 +116,7 @@ public class SMTPSender {
             progressFinish();
             LOG.log(Level.INFO, "Sent email directly to SMTP server.");
         } catch (EmailException e) {
-            LOG.log(Level.SEVERE, "Failed to send email. Check Email SMTP settings.");
+            LOG.log(Level.SEVERE, "Failed to send email. Check Email SMTP settings.", e);
         }
     }
 
