@@ -10,9 +10,9 @@ glazedlists = "1.11.0"
 ical4j = "1.0.5.2"
 itext = "2.1.7"
 jackson-databind = "2.2.3"
+jakarta-mail = "1.6.7"
 jasperreports = "5.1.0"
 java = "17"
-javax-mail = "1.4.7"
 jaxb-api = "2.3.3"
 jaxb-runtime = "2.3.9"
 jmdns = "3.4.2-r353-1"
@@ -39,8 +39,8 @@ glazedlists = { module = "com.glazedlists:glazedlists", version.ref = "glazedlis
 ical4j = { module = "org.mnode.ical4j:ical4j", version.ref = "ical4j" }
 itext = { module = "com.lowagie:itext", version.ref = "itext" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson-databind" }
+jakarta-mail = { module = "com.sun.mail:jakarta.mail", version.ref = "jakarta-mail" }
 jasperreports = { module = "net.sf.jasperreports:jasperreports", version.ref = "jasperreports" }
-javax-mail = { module = "javax.mail:mail", version.ref = "javax-mail" }
 jaxb-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version.ref = "jaxb-api" }
 jaxb-runtime = { module = "org.glassfish.jaxb:jaxb-runtime", version.ref = "jaxb-runtime" }
 jmdns = { module = "com.github.rickyclarkson:jmdns", version.ref = "jmdns" }
