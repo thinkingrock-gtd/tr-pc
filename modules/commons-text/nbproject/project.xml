@@ -11,7 +11,7 @@
                     <build-prerequisite/>
                     <compile-dependency/>
                     <run-dependency>
-                        <specification-version>1.0</specification-version>
+                        <specification-version>4.0</specification-version>
                     </run-dependency>
                 </dependency>
             </module-dependencies>
@@ -21,12 +21,13 @@
                 <package>org.apache.commons.text.io</package>
                 <package>org.apache.commons.text.lookup</package>
                 <package>org.apache.commons.text.matcher</package>
+                <package>org.apache.commons.text.numbers</package>
                 <package>org.apache.commons.text.similarity</package>
                 <package>org.apache.commons.text.translate</package>
             </public-packages>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-text-1.9.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-text-1.9.jar</binary-origin>
+                <runtime-relative-path>ext/commons-text-1.12.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-text-1.12.0.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>

@@ -24,10 +24,11 @@
                 <package>org.apache.commons.lang3.text.translate</package>
                 <package>org.apache.commons.lang3.time</package>
                 <package>org.apache.commons.lang3.tuple</package>
+                <package>org.apache.commons.lang3.util</package>
             </public-packages>
             <class-path-extension>
-                <runtime-relative-path>ext/commons-lang3-3.12.0.jar</runtime-relative-path>
-                <binary-origin>release/modules/ext/commons-lang3-3.12.0.jar</binary-origin>
+                <runtime-relative-path>ext/commons-lang3-3.14.0.jar</runtime-relative-path>
+                <binary-origin>release/modules/ext/commons-lang3-3.14.0.jar</binary-origin>
             </class-path-extension>
         </data>
     </configuration>
