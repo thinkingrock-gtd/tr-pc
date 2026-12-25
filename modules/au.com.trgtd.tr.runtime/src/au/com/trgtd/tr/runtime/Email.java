@@ -41,6 +41,11 @@ public class Email {
      */
     public static final void email(String to, String subject, String body, String encoding) {
 
+        // Separate the text from a signature that the mail client may append
+        if (body != null && !body.isEmpty() && !body.endsWith("\n")) {
+            body += "\n";
+        }
+
         final String encTo = urlEncodeAndFilter(to, encoding);
         final String encSubject = urlEncodeAndFilter(subject, encoding);
         final String encBody = urlEncodeAndFilter(body, encoding);
@@ -55,7 +60,8 @@ public class Email {
                 args.addAll(List.of("--subject", subject));
             }
             if (body != null && !body.isEmpty()) {
-                args.addAll(List.of("--body", body));
+                // xdg-email drops trailing line breaks, a final space keeps the last one
+                args.addAll(List.of("--body", body.endsWith("\n") ? body + " " : body));
             }
             args.add("mailto:" + to);
             Runtime.exec(args.toArray(String[]::new));
