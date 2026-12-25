@@ -43,6 +43,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumn;
+import javax.swing.event.TableModelEvent;
 import org.jdesktop.swingx.JXTable;
 import org.jdesktop.swingx.table.TableColumnExt;
 import org.openide.util.actions.SystemAction;
@@ -92,6 +93,13 @@ public class ContextsPanel extends JPanel implements ListSelectionListener, Obse
         contextEventTableModel = new DefaultEventTableModel<>(contextSortedListProxy, contextTableFormat);
         
         contextTable = new JXTable(contextEventTableModel);
+        // glazedlists fires one event per deleted block after the whole change, so JTable
+        // repaints a too small region and removed rows stay visible: repaint the whole table
+        contextEventTableModel.addTableModelListener(e -> {
+            if (e.getType() == TableModelEvent.DELETE) {
+                contextTable.repaint();
+            }
+        });
         contextTable.getActionMap().remove("find");
         contextTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         contextTable.setAutoCreateRowSorter(false);

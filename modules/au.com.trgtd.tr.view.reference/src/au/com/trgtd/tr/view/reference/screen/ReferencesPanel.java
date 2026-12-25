@@ -43,6 +43,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumn;
+import javax.swing.event.TableModelEvent;
 import org.jdesktop.swingx.JXTable;
 import org.jdesktop.swingx.table.TableColumnExt;
 import org.openide.util.actions.SystemAction;
@@ -99,6 +100,13 @@ public class ReferencesPanel extends JPanel implements ListSelectionListener, Ob
         refsTableModel = new DefaultEventTableModel<>(refsSortedListProxy, refsTableFormat);
         
         refsTable = new JXTable(refsTableModel);
+        // glazedlists fires one event per deleted block after the whole change, so JTable
+        // repaints a too small region and removed rows stay visible: repaint the whole table
+        refsTableModel.addTableModelListener(e -> {
+            if (e.getType() == TableModelEvent.DELETE) {
+                refsTable.repaint();
+            }
+        });
         refsTable.getTableHeader().setDefaultRenderer(new JTableHeader().getDefaultRenderer());
         refsTable.setAutoCreateRowSorter(false);
         refsTable.setRowSorter(null);

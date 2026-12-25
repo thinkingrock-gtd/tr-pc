@@ -61,6 +61,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
+import javax.swing.event.TableModelEvent;
 import org.jdesktop.swingx.JXTable;
 import org.openide.nodes.Node;
 import org.openide.util.actions.SystemAction;
@@ -148,6 +149,13 @@ public class ReviewActionsPanel extends JPanel implements ListSelectionListener,
         actionsTable = new JXTable();
         actionsTable.getActionMap().remove("find");
         actionsTable.setModel(actionsTableModel);
+        // glazedlists fires one event per deleted block after the whole change, so JTable
+        // repaints a too small region and removed rows stay visible: repaint the whole table
+        actionsTableModel.addTableModelListener(e -> {
+            if (e.getType() == TableModelEvent.DELETE) {
+                actionsTable.repaint();
+            }
+        });
 
         actionsTable.setAutoCreateRowSorter(false);
         actionsTable.setRowSorter(null);
