@@ -178,7 +178,7 @@ public class SMTPPanel extends javax.swing.JPanel {
         EmailPrefs.setSMTPPass(new String(passField.getPassword()));
         EmailPrefs.setSMTPSSL(sslCheck.isSelected());
         try {
-            EmailPrefs.setSMTPPort(Integer.parseInt(portField.getText()));
+            EmailPrefs.setSMTPPort(Integer.parseInt(portField.getText().trim()));
         } catch (NumberFormatException nfe) {
         }
         if (directAllRadio.isSelected()) {
@@ -203,7 +203,7 @@ public class SMTPPanel extends javax.swing.JPanel {
 
         int port = 0;
         try {
-            port = Integer.parseInt(portField.getText());
+            port = Integer.parseInt(portField.getText().trim());
         } catch (NumberFormatException nfe) {
         }
         if (port < 1) {

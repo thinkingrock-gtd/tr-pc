@@ -78,17 +78,17 @@ public class EmailPanel extends javax.swing.JPanel {
     }
 
     void store() {
-        EmailPrefs.setEmailDescription(descrField.getText());
+        EmailPrefs.setEmailDescription(descrField.getText().trim());
         EmailPrefs.setEmailAddress(addressField.getText().trim());
         EmailPrefs.setEmailUsername(usernameField.getText().trim());
         EmailPrefs.setEmailPassword(new String(passwordField.getPassword()));
         EmailPrefs.setEmailServer(serverField.getText().trim());
         try {
-            EmailPrefs.setPort(Integer.parseInt(portField.getText()));
+            EmailPrefs.setPort(Integer.parseInt(portField.getText().trim()));
         } catch (NumberFormatException ex) {
         }            
         EmailPrefs.setSSL(sslCheck.isSelected());
-        EmailPrefs.setSslProtocols(sslProtocolsField.getText());
+        EmailPrefs.setSslProtocols(sslProtocolsField.getText().trim());
         EmailPrefs.setEmailFetchAtStartup(fetchAtStartupCheck.isSelected());
         EmailPrefs.setEmailFetchSchedule(fetchScheduleCheck.isSelected());
         long days = getValue(daysField);
