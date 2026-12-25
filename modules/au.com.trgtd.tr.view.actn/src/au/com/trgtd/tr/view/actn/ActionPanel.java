@@ -612,6 +612,7 @@ public final class ActionPanel extends JPanel implements Observer {
     private void sendEmail(String to, String subject, String body, boolean team) {        
         if (!to.contains("@")) {
             sendEmailIndirect(to, subject, body);                                
+            return;
         }        
         switch (EmailPrefs.getDelegateEmailMethod()) {                
             case DIRECT_ALL:
