@@ -671,18 +671,15 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
             }
         }
         
-        Thought emailedThought = thought;
+        Action emailedAction = action;
         String delegateName = name.trim();
         sendEmail(addr, subject, message, team, () -> {
             if (!ActionPrefs.isNoteDelegateEmail()) {
                 return;
             }
-            if (thought != emailedThought) {
-                LOG.info("Thought has been processed meanwhile, email sent note not added.");
-                return;
-            }
             Date now = Calendar.getInstance().getTime();
-            addToNotes(getMsg("MSG_EmailSent", Constants.DATE_TIME_FORMAT_FIXED.format(now), delegateName));
+            String note = getMsg("MSG_EmailSent", Constants.DATE_TIME_FORMAT_FIXED.format(now), delegateName);
+            EmailSentNote.add(note, emailedAction, action, this::getShownNotes, this::setNotes);
         });
     }
 
@@ -807,16 +804,15 @@ public final class ProcessPanel extends JPanel implements Observer, ProcessCooki
         }
     }
 
-    private void addToNotes(String text) {
-        String notes = notesField.getText().trim();
-        if (notes.contains(text)) {
-            return;
-        }
-        if (notes.length() == 0) {
-            notesField.setText(text);
-        } else {
-            notesField.setText(notes + "\n" + text);
-        }
+    // The text of the notes editor shown now (actionable or not actionable).
+    private String getShownNotes() {
+        return (actionableYesRadioButton.isSelected() ? notesField : notesFieldNA).getText();
+    }
+
+    // Set the text of both notes editors to keep them in sync.
+    private void setNotes(String notes) {
+        notesField.setText(notes);
+        notesFieldNA.setText(notes);
     }
 
     private void enableDisableNotActionable() {
