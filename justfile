@@ -14,9 +14,14 @@ alias verify-ci := verify-headless
 build:
     ant build -Dnbplatform.default.netbeans.dest.dir={{repodir}}/netbeans-plat/{{ netbeans-plat-version }}/ide
 
-# Creates the zipped application code in dist/trgtd.zip
+# Removes all build output (build/, dist/ and the module build folders)
+clean:
+    ant clean -Dnbplatform.default.netbeans.dest.dir={{repodir}}/netbeans-plat/{{ netbeans-plat-version }}/ide
+
+# Creates the zipped application code in dist/trgtd.zip, starting from a clean build
+# (an incremental build keeps jars removed from a module in build/cluster and thus in the zip)
 build-zip:
-    ant build-zip -Dnbplatform.default.netbeans.dest.dir={{repodir}}/netbeans-plat/{{ netbeans-plat-version }}/ide
+    ant clean build-zip -Dnbplatform.default.netbeans.dest.dir={{repodir}}/netbeans-plat/{{ netbeans-plat-version }}/ide
 
 # Verifies modules with headless tests
 verify-headless *args: enable-gradle
