@@ -79,10 +79,10 @@ public class EmailPanel extends javax.swing.JPanel {
 
     void store() {
         EmailPrefs.setEmailDescription(descrField.getText());
-        EmailPrefs.setEmailAddress(addressField.getText());
-        EmailPrefs.setEmailUsername(usernameField.getText());
+        EmailPrefs.setEmailAddress(addressField.getText().trim());
+        EmailPrefs.setEmailUsername(usernameField.getText().trim());
         EmailPrefs.setEmailPassword(new String(passwordField.getPassword()));
-        EmailPrefs.setEmailServer(serverField.getText());
+        EmailPrefs.setEmailServer(serverField.getText().trim());
         try {
             EmailPrefs.setPort(Integer.parseInt(portField.getText()));
         } catch (NumberFormatException ex) {

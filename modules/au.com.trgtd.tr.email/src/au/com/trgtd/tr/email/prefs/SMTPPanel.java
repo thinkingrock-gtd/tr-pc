@@ -173,8 +173,8 @@ public class SMTPPanel extends javax.swing.JPanel {
     }
 
     void store() {
-        EmailPrefs.setSMTPHost(hostField.getText());
-        EmailPrefs.setSMTPUser(userField.getText());
+        EmailPrefs.setSMTPHost(hostField.getText().trim());
+        EmailPrefs.setSMTPUser(userField.getText().trim());
         EmailPrefs.setSMTPPass(new String(passField.getPassword()));
         EmailPrefs.setSMTPSSL(sslCheck.isSelected());
         try {
@@ -195,7 +195,7 @@ public class SMTPPanel extends javax.swing.JPanel {
     }
 
     private void testConnection() {
-        String host = hostField.getText();
+        String host = hostField.getText().trim();
         if (StringUtils.isBlank(host)) {
             showTestFailure();
             return;
@@ -211,7 +211,7 @@ public class SMTPPanel extends javax.swing.JPanel {
             return;
         }
 
-        String user = userField.getText();
+        String user = userField.getText().trim();
         String pass = new String(passField.getPassword());
         boolean ssl = sslCheck.isSelected();
 
