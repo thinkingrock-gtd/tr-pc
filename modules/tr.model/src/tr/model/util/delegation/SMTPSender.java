@@ -20,12 +20,15 @@ package tr.model.util.delegation;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.SwingUtilities;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.mail.DefaultAuthenticator;
 import org.apache.commons.mail.EmailConstants;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.SimpleEmail;
 import org.netbeans.api.progress.*;
+import org.openide.DialogDisplayer;
+import org.openide.NotifyDescriptor;
 import org.openide.util.NbBundle;
 
 /**
@@ -48,60 +51,55 @@ public class SMTPSender {
     }
 
     /**
-     * Send an email to the SMTP server.
+     * Send an email to the SMTP server in a background thread. A failure is
+     * reported to the user.
      *
      * @param to The email to address
      * @param subject The email subject.
      * @param body The email body.
+     * @param onSuccess Run on the event dispatch thread after the email has
+     * been sent, may be null.
      */
-    public static synchronized void send(String to, String subject, String body) {
+    public static synchronized void send(String to, String subject, String body, Runnable onSuccess) {
         Thread thread = new Thread("SMTP sender") {
             @Override
             public void run() {
-                new SMTPSender(to, subject, body).process();
+                if (process(to, subject, body) && onSuccess != null) {
+                    SwingUtilities.invokeLater(onSuccess);
+                }
             }
         };
         thread.start();
     }
 
-    private final String to;
-    private final String subject;
-    private final String body;
-    private ProgressHandle progressHandle;
-    
-    /**
-     * Create a new instance for a delegation action.
-     *
-     * @param delegationAction The delegation action.
-     */
-    private SMTPSender(String to, String subject, String body) {
-        this.to = to;
-        this.subject = subject;
-        this.body = body;
-    }
-
-    private void process() {
-
+    private static boolean process(String to, String subject, String body) {
         SMTP smtp = EmailPrefs.getSMTP();
-        if (smtp == null) {
+        if (smtp == null || !smtp.valid()) {
             LOG.info("No valid Email SMTP preferences.");
-            return;
-        }
-        if (!smtp.valid()) {
-            LOG.info("No valid Email SMTP preferences.");
-            return;
+            reportFailure(to, NbBundle.getMessage(SMTPSender.class, "ERR_SMTPSettings"));
+            return false;
         }
         String from = EmailPrefs.getEmailAddress();
         if (StringUtils.isBlank(from)) {
             LOG.info("No valid Email preferences.");
-            return;
+            reportFailure(to, NbBundle.getMessage(SMTPSender.class, "ERR_EmailAddress"));
+            return false;
         }
+        return send(smtp, from, to, subject, body);
+    }
 
+    /**
+     * Send an email in the calling thread, showing progress in the status bar.
+     * A failure is logged and reported to the user.
+     *
+     * @return true if the email has been sent.
+     */
+    static boolean send(SMTP smtp, String from, String to, String subject, String body) {
+        Progress progress = new Progress(5);
         try {
-            progressStart(5);
-            progress(1);
-            progress(2);
-            progress(3);
+            progress.step(1);
+            progress.step(2);
+            progress.step(3);
             SimpleEmail email = new SimpleEmail();
             email.setHostName(smtp.host);
             email.setSmtpPort(smtp.port);
@@ -117,35 +115,64 @@ public class SMTPSender {
             }
             email.addTo(to);
             email.send();
-            progress(4);
-            progress(5);
-            progressFinish();
+            progress.step(4);
+            progress.step(5);
             LOG.log(Level.INFO, "Sent email directly to SMTP server.");
-        } catch (EmailException e) {
+            return true;
+        } catch (EmailException | RuntimeException e) {
             LOG.log(Level.SEVERE, "Failed to send email. Check Email SMTP settings.", e);
+            reportFailure(to, failureDetail(e));
+            return false;
+        } finally {
+            progress.finish();
         }
     }
 
-    private void progressStart(int units) {
-        progressHandle = ProgressHandle.createHandle(NbBundle.getMessage(SMTPSender.class, "sending.email"));        
-        progressHandle.start(units);
-        sleep(400);        
-    }
-    
-    private void progress(int units) {
-        progressHandle.progress(units);
-        sleep(400);        
-    }
-    
-    private void progressFinish() {
-        progressHandle.finish();
-        sleep(500);
+    /**
+     * The most specific message of an exception and its causes, e.g. the
+     * reply of the SMTP server ("535 Authentication failed").
+     */
+    static String failureDetail(Throwable t) {
+        String detail = null;
+        for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
+            if (StringUtils.isNotBlank(c.getMessage())) {
+                detail = c.getMessage().trim();
+            }
+        }
+        return detail == null ? t.getClass().getSimpleName() : detail;
     }
 
-    private void sleep(long millis) {
-        try {
-            TimeUnit.MILLISECONDS.sleep(millis);
-        } catch (InterruptedException ex) {
+    private static void reportFailure(String to, String detail) {
+        String msg = NbBundle.getMessage(SMTPSender.class, "ERR_SendEmail", to, detail);
+        DialogDisplayer.getDefault().notifyLater(new NotifyDescriptor.Message(msg, NotifyDescriptor.WARNING_MESSAGE));
+    }
+
+    private static class Progress {
+
+        private final ProgressHandle handle;
+
+        Progress(int units) {
+            handle = ProgressHandle.createHandle(NbBundle.getMessage(SMTPSender.class, "sending.email"));
+            handle.start(units);
+            sleep(400);
+        }
+
+        void step(int units) {
+            handle.progress(units);
+            sleep(400);
+        }
+
+        void finish() {
+            handle.finish();
+            sleep(500);
+        }
+
+        private static void sleep(long millis) {
+            try {
+                TimeUnit.MILLISECONDS.sleep(millis);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
