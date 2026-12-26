@@ -39,6 +39,12 @@ This issue will be solved in #33.
   Unzip it, navigate inside into the bin and start the respective binary for your OS.
 - with `just` installed, you can simply run `just build-zip`
 
+> Note: Always build releases (zip and installers) from a clean build. Ant copies each module's
+> `release/` folder into `build/cluster`, but never removes files from there. After a library
+> update, an incremental build therefore still ships the jars that were removed. `just build-zip`
+> cleans automatically. When building with `ant` directly or the installers from NetBeans,
+> run `just clean` (or `ant clean -Dnbplatform.default.netbeans.dest.dir=...`) first.
+
 #### Windows launcher icon
 The NetBeans harness ships generic Windows launchers (`trgtd.exe`, `trgtd64.exe`) with the default NetBeans icon.
 `build-launchers` (and thus `build-zip` and the installers) embeds the ThinkingRock icon
