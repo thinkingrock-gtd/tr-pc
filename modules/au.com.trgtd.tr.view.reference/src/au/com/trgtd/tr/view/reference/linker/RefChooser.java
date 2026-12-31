@@ -24,6 +24,8 @@ import org.openide.DialogDisplayer;
 import org.openide.util.HelpCtx;
 import org.openide.util.NbBundle;
 import tr.model.information.Information;
+import ca.odell.glazedlists.BasicEventList;
+import ca.odell.glazedlists.EventList;
 
 class RefChooser {
 
@@ -57,6 +59,7 @@ class RefChooser {
 
     public Information getUserChoice() {
         panel.reset();
+        descriptor.setValid(false);
         Object option = DialogDisplayer.getDefault().notify(descriptor);
         if (option == DialogDescriptor.OK_OPTION) {
             return panel.getSelected();
@@ -69,5 +72,4 @@ class RefChooser {
     private final DialogDescriptor descriptor;
     private final RefChooserPanel panel;
     private final String title;
-
 }

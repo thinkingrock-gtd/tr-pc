@@ -107,6 +107,7 @@ class RefChooserPanel extends JPanel implements Observer {
     }
 
     void setDescriptor(DialogDescriptor descriptor) {
+        descriptor.setValid(!selectionModel.getSelected().isEmpty());
         this.descriptor = descriptor;
     }
 
@@ -256,5 +257,4 @@ class RefChooserPanel extends JPanel implements Observer {
     public void reset() {
         selectionModel.clearSelection();
     }
-    
 }
